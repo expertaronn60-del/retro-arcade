@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RETRO ARCADE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #090817;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 28px 18px;
+      text-align: center;
+      background: linear-gradient(120deg,#5425a8,#c02c91);
+    }
+    header h1 { margin: 0; font-size: 30px; }
+    header p { margin-bottom: 0; color: #eee; }
+    main { padding: 20px; max-width: 850px; margin: auto; }
+    h2 { color: #d7a4ff; }
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+      gap: 14px;
+    }
+    .game {
+      background: #19172c;
+      border: 1px solid #393354;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .cover { font-size: 42px; margin: 12px; }
+    button {
+      background: #a63de0;
+      border: 0;
+      border-radius: 9px;
+      color: white;
+      padding: 11px 18px;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+    }
+    button:active { opacity: .7; }
+    footer {
+      text-align: center;
+      color: #888;
+      padding: 25px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 RETRO ARCADE</h1>
+    <p>Les jeux rétro, directement dans ton navigateur.</p>
+  </header>
+
+  <main>
+    <h2>Game Boy</h2>
+    <div class="games">
+      <div class="game">
+        <div class="cover">🔴</div>
+        <h3>Pokémon Rouge</h3>
+        <button onclick="play('Pokemon - Red Version (USA, Europe) (SGB Enhanced).gb')">JOUER</button>
+      </div>
+      <div class="game">
+        <div class="cover">🥊</div>
+        <h3>Street Fighter II</h3>
+        <button onclick="play('streetfighter.gb')">JOUER</button>
+      </div>
+      <div class="game">
+        <div class="cover">🍄</div>
+        <h3>Super Mario Land</h3>
+        <button onclick="play('Super Mario Land (World) (Rev 1).gb')">JOUER</button>
+      </div>
+      <div class="game">
+        <div class="cover">🧩</div>
+        <h3>Tetris</h3>
+        <button onclick="play('Tetris (JUE) (V1.1) [!].gb')">JOUER</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>RETRO ARCADE © 2026</footer>
+
+  <script>
+    function play(game) {
+      window.location.href = 'player.html?game=' + encodeURIComponent(game);
+    }
+  </script>
+</body>
+</html>

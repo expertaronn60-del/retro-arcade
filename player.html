@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RETRO ARCADE</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #090817;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 { color: #d7a4ff; }
+
+    #game {
+      width: 100%;
+      max-width: 800px;
+      min-height: 350px;
+      margin: 20px auto;
+      background: #000;
+      border: 2px solid #a63de0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    button {
+      margin: 7px;
+      padding: 13px 18px;
+      border-radius: 9px;
+      border: 0;
+      background: #a63de0;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #game.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      min-height: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    body.fullscreen-mode {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #game canvas {
+      max-width: 100%;
+    }
+
+    a { color: #d7a4ff; }
+  </style>
+</head>
+
+<body>
+  <h1>🎮 RETRO ARCADE</h1>
+  <p id="gameName">Chargement du jeu...</p>
+
+  <div id="game"></div>
+
+  <button onclick="toggleFullscreen()">⛶ PLEIN ÉCRAN</button>
+  <button onclick="location.href='index.html'">ACCUEIL</button>
+
+  <p id="status">Préparation du jeu...</p>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const gameName = params.get("game");
+    const status = document.getElementById("status");
+
+    document.getElementById("gameName").textContent =
+      gameName || "Choisis un jeu";
+
+    async function startGame() {
+      if (!gameName || /[/\\]/.test(gameName) || gameName.includes("..") ||
+          !/\.gb$/i.test(gameName)) {
+        status.textContent = "Jeu sélectionné invalide.";
+        return;
+      }
+
+      const gameUrl = new URL("roms/" + encodeURIComponent(gameName), location.href);
+      status.textContent = "Vérification du fichier du jeu...";
+
+      let romResponse;
+      try {
+        romResponse = await fetch(gameUrl);
+      } catch (error) {
+        status.textContent = "Impossible de vérifier le fichier du jeu.";
+        return;
+      }
+
+      if (!romResponse.ok) {
+        status.textContent =
+          "Fichier introuvable dans roms/. Ajoute une ROM que tu es autorisé à distribuer.";
+        return;
+      }
+
+      window.EJS_player = "#game";
+      window.EJS_core = "gb";
+      window.EJS_gameUrl = gameUrl.href;
+      window.EJS_pathtodata =
+        "https://cdn.emulatorjs.org/stable/data/";
+
+      status.textContent = "ROM trouvée. Chargement du lecteur...";
+
+      const script = document.createElement("script");
+      script.src = window.EJS_pathtodata + "loader.js";
+
+      script.onload = function() {
+        status.textContent =
+          "Lecteur chargé. Le jeu devrait démarrer dans le cadre ci-dessus.";
+      };
+
+      script.onerror = function() {
+        status.textContent = "Impossible de charger le lecteur EmulatorJS.";
+      };
+
+      document.body.appendChild(script);
+    }
+
+    async function toggleFullscreen() {
+      const game = document.getElementById("game");
+
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        return;
+      }
+
+      if (game.classList.contains("fullscreen-mode")) {
+        game.classList.remove("fullscreen-mode");
+        document.body.classList.remove("fullscreen-mode");
+        return;
+      }
+
+      if (game.requestFullscreen) {
+        try {
+          await game.requestFullscreen();
+          return;
+        } catch (error) {
+          // Utilise le mode plein écran alternatif.
+        }
+      }
+
+      game.classList.add("fullscreen-mode");
+      document.body.classList.add("fullscreen-mode");
+    }
+
+    document.addEventListener("fullscreenchange", function() {
+      if (!document.fullscreenElement) {
+        document.getElementById("game").classList.remove("fullscreen-mode");
+        document.body.classList.remove("fullscreen-mode");
+      }
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
